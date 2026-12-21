@@ -108,12 +108,28 @@ def embed(texts: list[str], offline: bool) -> np.ndarray:
     return v / np.maximum(np.linalg.norm(v, axis=1, keepdims=True), 1e-12)
 
 
+GENERIC = set("""model models data learning method methods approach approaches propose proposed results paper
+task tasks performance based using new framework existing show shows work state art training trained novel
+large significant significantly effective efficient improve improves improved improvement achieve achieves
+demonstrate experiments experimental evaluation benchmark benchmarks dataset datasets problem problems study
+outperforms strong recent various different specific multiple key challenges challenging introduce present
+analysis use used high low end non level time given provide provides general generalization prior make
+including like however remains code available publicly""".split())
+
+
+def _clean(text: str) -> str:
+    text = re.sub(r"\$[^$]*\$", " ", text)  # inline LaTeX
+    return re.sub(r"\\[a-zA-Z]+", " ", text)  # \commands
+
+
 def cluster_labels(texts: list[str], labels: np.ndarray, k: int, top: int = 3) -> list[str]:
     """c-TF-IDF: treat each cluster as one document and take its most distinctive terms."""
-    from sklearn.feature_extraction.text import CountVectorizer
+    from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS, CountVectorizer
+
+    texts = [_clean(t) for t in texts]
 
     docs = [" ".join(t for t, lab in zip(texts, labels) if lab == c) for c in range(k)]
-    cv = CountVectorizer(stop_words="english", ngram_range=(1, 2), min_df=2, token_pattern=r"(?u)\b[a-zA-Z][a-zA-Z-]{2,}\b")
+    cv = CountVectorizer(stop_words=list(ENGLISH_STOP_WORDS | GENERIC), ngram_range=(1, 2), min_df=2, token_pattern=r"(?u)\b[a-zA-Z][a-zA-Z-]{2,}\b")
     tf = cv.fit_transform(docs).toarray().astype(float)
     tf = tf / np.maximum(tf.sum(1, keepdims=True), 1)
     idf = np.log(1 + tf.shape[0] / np.maximum((tf > 0).sum(0), 1))
