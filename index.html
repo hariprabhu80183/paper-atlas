@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Paper Atlas · semantic search and topic map of recent AI research</title>
+  <meta name="description" content="Search and explore recent arXiv AI papers by meaning. Embeddings run in your browser." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧭</text></svg>" />
+  <link rel="stylesheet" href="src/style.css" />
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>🧭 Paper <span>Atlas</span></h1>
+      <p>Search recent arXiv AI papers <b>by meaning</b>, not keywords. The language model runs entirely in your browser.</p>
+    </div>
+    <div class="right">
+      <span id="model" class="pill">loading model…</span>
+      <a class="gh" href="https://github.com/hariprabhu80183/paper-atlas" target="_blank" rel="noopener">★ GitHub</a>
+    </div>
+  </header>
+
+  <section class="searchbar">
+    <form id="form">
+      <input id="q" autocomplete="off" placeholder="e.g. making LLMs cite their sources reliably" />
+      <button>Search</button>
+    </form>
+    <div id="examples" class="examples"></div>
+    <div class="filters"><span class="dim">Categories:</span><span id="cats"></span></div>
+  </section>
+
+  <main class="layout">
+    <section class="map-card">
+      <div class="map-head">
+        <h2>Topic map</h2>
+        <span class="dim" id="stats"></span>
+      </div>
+      <div class="map-wrap">
+        <canvas id="map"></canvas>
+        <div id="tip" class="tip"></div>
+      </div>
+      <p class="dim small">Each dot is a paper. Similar papers sit close together (UMAP of MiniLM embeddings). Scroll to zoom, drag to pan, double-click to reset.</p>
+      <h2>Topics <span class="dim">auto-named with c-TF-IDF</span></h2>
+      <div id="clusters" class="clusters"></div>
+    </section>
+
+    <section class="results-card">
+      <div class="map-head"><h2 id="rtitle">Results</h2><span id="mode" class="dim"></span></div>
+      <ol id="results" class="results"><li class="empty">Type a question or pick an example. Results are ranked by <b>hybrid retrieval</b>: dense cosine similarity + BM25.</li></ol>
+    </section>
+  </main>
+
+  <footer>Built by <a href="https://www.linkedin.com/in/hari-prabhu-naraharisetty-46572b336" target="_blank" rel="noopener">Hari Prabhu Naraharisetty</a> · data from the arXiv API · index rebuilt weekly by GitHub Actions</footer>
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>

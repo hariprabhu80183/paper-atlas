@@ -1,0 +1,12 @@
+{
+  "name": "paper-atlas",
+  "version": "1.0.0",
+  "description": "Semantic search and topic map of recent arXiv AI papers, with in-browser embeddings",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "dev": "npx serve ."
+  },
+  "license": "MIT",
+  "author": "Hari Prabhu Naraharisetty"
+}
