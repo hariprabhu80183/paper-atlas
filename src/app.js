@@ -108,7 +108,9 @@ async function renderResults(q) {
   list.innerHTML = S.results.map((r, k) => {
     const p = S.meta.papers[r.i];
     const h = highlights[k];
-    const abs = h.sentences.map((s, j) => (j === h.best ? `<mark>${esc(s)}</mark>` : esc(s))).join(' ');
+    const full = h.sentences.map((s, j) => (j === h.best ? `<mark>${esc(s)}</mark>` : esc(s))).join(' ');
+    const short = `${h.best > 0 ? '… ' : ''}<mark>${esc(h.sentences[h.best])}</mark>${h.best < h.sentences.length - 1 ? ' …' : ''}`;
+    const abs = `<span class="short">${short}</span><span class="full" hidden>${full}</span>`;
     const cl = S.meta.clusters[p.c];
     return `<li data-k="${k}"><div class="r-top"><span class="rank">${k + 1}</span><div>
       <a class="r-title" href="https://arxiv.org/abs/${p.id}" target="_blank" rel="noopener">${esc(p.title)}</a>
@@ -117,7 +119,7 @@ async function renderResults(q) {
         ${r.raw !== null ? `<span>cos ${r.raw.toFixed(3)}</span>` : ''}</div>
       <div class="score"><i style="width:${Math.max(4, r.score * 100)}%"></i></div>
       <div class="abs">${abs}</div>
-      <div class="actions"><button data-sim="${r.i}">↺ More like this</button><a href="https://arxiv.org/pdf/${p.id}" target="_blank" rel="noopener">PDF</a><button data-loc="${k}">◎ Show on map</button></div>
+      <div class="actions"><button data-abs="1">Full abstract</button><button data-sim="${r.i}">↺ More like this</button><a href="https://arxiv.org/pdf/${p.id}" target="_blank" rel="noopener">PDF</a><button data-loc="${k}">◎ Show on map</button></div>
     </div></div></li>`;
   }).join('');
   list.scrollTop = 0;
@@ -243,7 +245,9 @@ async function boot() {
 
   $('#examples').innerHTML = '<span class="dim">Try:</span>' + EXAMPLES.map((e) => `<span class="chip ex">${e}</span>`).join('');
   $('#examples').onclick = (e) => { if (e.target.classList.contains('ex')) { $('#q').value = e.target.textContent; run(); } };
-  const cats = [...new Set(meta.papers.map((p) => p.category))].sort();
+  const MAIN = ['cs.LG', 'cs.CL', 'cs.CV', 'cs.AI', 'cs.IR', 'stat.ML'];
+  meta.papers.forEach((p) => { if (!MAIN.includes(p.category)) p.category = p.category.split('.')[0] === 'cs' ? 'cs.other' : 'other'; });
+  const cats = [...MAIN, 'cs.other', 'other'].filter((c) => meta.papers.some((p) => p.category === c));
   $('#cats').innerHTML = cats.map((c) => `<span class="chip cat" data-c="${c}">${c}</span>`).join('');
   $('#cats').onclick = (e) => {
     const c = e.target.dataset.c; if (!c) return;
@@ -261,6 +265,10 @@ async function boot() {
   };
   $('#form').onsubmit = (e) => { e.preventDefault(); run(); };
   $('#results').onclick = (e) => {
+    if (e.target.dataset.abs) {
+      const li = e.target.closest('li'); const f = li.querySelector('.full'); const sh = li.querySelector('.short');
+      f.hidden = !f.hidden; sh.hidden = !f.hidden; e.target.textContent = f.hidden ? 'Full abstract' : 'Hide abstract';
+    }
     if (e.target.dataset.sim) { $('#q').value = ''; run(Number(e.target.dataset.sim)); }
     if (e.target.dataset.loc) { S.active = Number(e.target.dataset.loc); document.querySelectorAll('#results li').forEach((li) => li.classList.toggle('active', Number(li.dataset.k) === S.active)); draw(); }
   };
