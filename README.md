@@ -5,7 +5,7 @@
 **Search recent AI research by meaning, not keywords, and see the whole field as a map.**
 A retrieval system for arXiv AI papers, with a language model that runs entirely in your browser.
 
-### [▶ Live demo](https://paper-atlas.vercel.app)
+### [▶ Live demo](https://paper-atlas-nu.vercel.app)
 
 [![CI](https://github.com/hariprabhu80183/paper-atlas/actions/workflows/ci.yml/badge.svg)](https://github.com/hariprabhu80183/paper-atlas/actions/workflows/ci.yml)
 [![Index](https://github.com/hariprabhu80183/paper-atlas/actions/workflows/build-index.yml/badge.svg)](https://github.com/hariprabhu80183/paper-atlas/actions/workflows/build-index.yml)
